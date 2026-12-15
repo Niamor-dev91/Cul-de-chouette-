@@ -1,0 +1,382 @@
+:root {
+  --parchment: #e8d5a3;
+  --parchment-light: #f2e4bd;
+  --parchment-dark: #d9c48c;
+  --ink: #2b1d0e;
+  --wood: #3a2a14;
+  --wood-dark: #241809;
+  --gold: #c9a227;
+  --gold-light: #e3c566;
+  --red: #8b2e2e;
+  --red-dark: #6d2222;
+  --green: #3f6b34;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: "IM Fell English", Georgia, "Times New Roman", serif;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(201, 162, 39, 0.18), transparent 55%),
+    radial-gradient(ellipse at 85% 10%, rgba(139, 46, 46, 0.15), transparent 50%),
+    repeating-linear-gradient(90deg, #2e2010 0 6px, #33240f 6px 12px),
+    var(--wood-dark);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  text-align: center;
+  padding: 2.2rem 1rem 1.6rem;
+  background:
+    linear-gradient(180deg, rgba(36, 24, 9, 0.92), rgba(36, 24, 9, 0.55)),
+    radial-gradient(ellipse at center, #4a3517, #241809);
+  border-bottom: 4px double var(--gold);
+  color: var(--parchment);
+}
+
+.crest { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5)); }
+
+.site-header h1 {
+  font-family: Cinzel, "Times New Roman", serif;
+  font-weight: 900;
+  font-size: clamp(1.9rem, 5vw, 3.2rem);
+  margin: 0.4rem 0 0.2rem;
+  letter-spacing: 0.06em;
+  color: var(--gold-light);
+  text-shadow: 0 2px 0 var(--wood-dark), 0 4px 10px rgba(0, 0, 0, 0.6);
+}
+
+.subtitle {
+  margin: 0;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--parchment);
+}
+
+.quote {
+  margin: 0.7rem auto 0;
+  font-style: italic;
+  color: var(--gold-light);
+  font-size: 0.95rem;
+}
+
+/* ---------- Layout ---------- */
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  display: grid;
+  gap: 1.4rem;
+}
+
+.panel {
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--parchment-light), var(--parchment) 70%),
+    var(--parchment);
+  border: 2px solid var(--wood);
+  outline: 4px double var(--gold);
+  outline-offset: -8px;
+  border-radius: 6px;
+  padding: 1.3rem 1.5rem 1.5rem;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+}
+
+.panel h2 {
+  font-family: Cinzel, serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+  margin: 0 0 1rem;
+  color: var(--wood);
+  border-bottom: 2px solid var(--gold);
+  padding-bottom: 0.45rem;
+}
+
+.numeral { color: var(--red); margin-right: 0.35rem; }
+
+.hint { font-size: 0.85rem; font-style: italic; color: #6b5636; font-weight: normal; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  font-family: Cinzel, serif;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 4px;
+  border: 2px solid var(--wood-dark);
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn-gold {
+  background: linear-gradient(180deg, var(--gold-light), var(--gold));
+  color: var(--wood-dark);
+  box-shadow: 0 3px 0 var(--wood-dark);
+}
+.btn-gold:hover { box-shadow: 0 4px 0 var(--wood-dark); filter: brightness(1.05); }
+
+.btn-danger {
+  background: linear-gradient(180deg, #a8433f, var(--red));
+  color: var(--parchment-light);
+  box-shadow: 0 3px 0 var(--red-dark);
+}
+
+.btn-small {
+  background: linear-gradient(180deg, var(--parchment-light), var(--parchment-dark));
+  color: var(--ink);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
+  box-shadow: 0 2px 0 var(--wood-dark);
+}
+
+.actions { display: flex; align-items: center; gap: 0.8rem; margin: 0.8rem 0; flex-wrap: wrap; }
+
+/* ---------- Players ---------- */
+.player-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.6rem;
+}
+
+.player-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(255, 250, 235, 0.55);
+  border: 1px solid var(--parchment-dark);
+  border-radius: 4px;
+  padding: 0.4rem 0.5rem;
+}
+
+.player-list .pnum {
+  font-family: Cinzel, serif;
+  font-weight: 700;
+  color: var(--red);
+  min-width: 1.6rem;
+  text-align: right;
+}
+
+.player-list input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--parchment-dark);
+  border-radius: 3px;
+  background: #fffaf0;
+  color: var(--ink);
+}
+
+.player-list input[type="text"]:focus { outline: 2px solid var(--gold); }
+
+.remove-player {
+  border: none;
+  background: none;
+  color: var(--red);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0 0.2rem;
+  line-height: 1;
+}
+.remove-player:hover { color: var(--red-dark); transform: scale(1.15); }
+
+/* ---------- Throw panel ---------- */
+.throw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.field { display: flex; flex-direction: column; gap: 0.4rem; }
+.field > span { font-family: Cinzel, serif; font-weight: 700; font-size: 0.9rem; color: var(--wood); }
+
+.field select, .field input[type="number"] {
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--parchment-dark);
+  border-radius: 3px;
+  background: #fffaf0;
+  color: var(--ink);
+}
+
+.dice-row { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+
+.die {
+  width: 3rem;
+  text-align: center;
+  font-weight: bold;
+  font-size: 1.15rem !important;
+}
+
+.combo-result {
+  min-height: 2.4rem;
+  display: flex;
+  align-items: center;
+  padding: 0.45rem 0.6rem;
+  background: rgba(255, 250, 235, 0.7);
+  border: 1px dashed var(--parchment-dark);
+  border-radius: 4px;
+  font-style: italic;
+}
+
+.combo-result.hit {
+  border-style: solid;
+  border-color: var(--gold);
+  background: #fdf3d0;
+  font-style: normal;
+  font-weight: bold;
+}
+
+.combo-result.jackpot { border-color: var(--red); background: #f6dcd2; }
+
+.points-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.points-row input { width: 6rem; }
+
+/* ---------- Score table ---------- */
+.table-wrap { overflow-x: auto; border: 1px solid var(--parchment-dark); border-radius: 4px; }
+
+#score-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 640px;
+  background: #fbf3dd;
+}
+
+#score-table th, #score-table td {
+  border: 1px solid var(--parchment-dark);
+  padding: 0.45rem 0.55rem;
+  text-align: center;
+}
+
+#score-table thead th {
+  font-family: Cinzel, serif;
+  background: var(--wood);
+  color: var(--gold-light);
+  font-size: 0.9rem;
+  position: sticky;
+  top: 0;
+}
+
+#score-table td.player-cell {
+  text-align: left;
+  font-weight: bold;
+  background: var(--parchment-light);
+  white-space: nowrap;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#score-table td.total-cell {
+  font-family: Cinzel, serif;
+  font-weight: 700;
+  background: #f3e3b3;
+  font-size: 1.05rem;
+}
+
+#score-table tr.leader td.player-cell,
+#score-table tr.leader td.total-cell { color: var(--red); }
+
+#score-table tr.winner-row td {
+  background: #f6dcd2;
+  color: var(--red-dark);
+  font-weight: bold;
+}
+
+.score-cell { cursor: pointer; }
+.score-cell.active {
+  outline: 3px solid var(--red);
+  outline-offset: -3px;
+  background: #fdf3d0;
+}
+
+.score-cell input {
+  width: 4.2rem;
+  font-family: inherit;
+  text-align: center;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.95rem;
+  padding: 0.15rem;
+}
+.score-cell input:focus { outline: none; border-color: var(--gold); background: #fffaf0; }
+
+.combo-badge {
+  display: block;
+  font-size: 0.68rem;
+  font-style: italic;
+  color: #6b5636;
+}
+
+.winner-banner {
+  margin: 0.6rem 0;
+  padding: 0.7rem 1rem;
+  text-align: center;
+  font-family: Cinzel, serif;
+  font-weight: 900;
+  font-size: 1.2rem;
+  color: var(--parchment-light);
+  background: linear-gradient(180deg, var(--red), var(--red-dark));
+  border: 2px solid var(--gold);
+  border-radius: 4px;
+}
+
+/* ---------- Rules ---------- */
+.rules h3 {
+  font-family: Cinzel, serif;
+  color: var(--wood);
+  margin: 1.1rem 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.rules p, .rules-list { line-height: 1.5; }
+
+.rules-table {
+  border-collapse: collapse;
+  width: 100%;
+  background: #fbf3dd;
+  font-size: 0.95rem;
+}
+.rules-table th, .rules-table td {
+  border: 1px solid var(--parchment-dark);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+.rules-table thead th {
+  font-family: Cinzel, serif;
+  background: var(--wood);
+  color: var(--gold-light);
+}
+.rules-table tbody tr:nth-child(even) { background: rgba(201, 162, 39, 0.12); }
+
+.rules-list li { margin-bottom: 0.5rem; }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  text-align: center;
+  color: var(--parchment-dark);
+  font-style: italic;
+  font-size: 0.85rem;
+  padding: 1.2rem 1rem 2rem;
+  border-top: 4px double var(--gold);
+  background: rgba(36, 24, 9, 0.85);
+}
+
+@media (max-width: 640px) {
+  .panel { padding: 1rem 0.9rem 1.1rem; }
+}

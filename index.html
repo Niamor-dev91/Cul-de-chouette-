@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Cul de Chouette — Feuille de scores Kaamelott</title>
+<meta name="description" content="Feuille de scores pour le Cul de Chouette, le jeu de dés culte de Kaamelott. Jusqu'à 12 joueurs, règles intégrées.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="crest" aria-hidden="true">
+    <svg viewBox="0 0 120 140" width="86" height="100">
+      <path d="M60 6 L112 22 V72 C112 104 88 124 60 134 C32 124 8 104 8 72 V22 Z"
+            fill="#3a2a14" stroke="#c9a227" stroke-width="4"/>
+      <path d="M60 16 L102 29 V70 C102 96 83 114 60 123 C37 114 18 96 18 70 V29 Z"
+            fill="none" stroke="#8b2e2e" stroke-width="2"/>
+      <g fill="#e8d5a3">
+        <rect x="34" y="40" width="20" height="20" rx="4" transform="rotate(-12 44 50)"/>
+        <rect x="66" y="40" width="20" height="20" rx="4" transform="rotate(12 76 50)"/>
+        <rect x="50" y="72" width="20" height="20" rx="4"/>
+      </g>
+      <g fill="#3a2a14">
+        <circle cx="44" cy="47" r="2.4"/><circle cx="47" cy="53" r="2.4"/>
+        <circle cx="72" cy="47" r="2.4"/><circle cx="79" cy="47" r="2.4"/><circle cx="75.5" cy="53" r="2.4"/>
+        <circle cx="60" cy="79" r="2.4"/><circle cx="54" cy="85" r="2.4"/><circle cx="66" cy="85" r="2.4"/>
+      </g>
+    </svg>
+  </div>
+  <h1>Le Cul de Chouette</h1>
+  <p class="subtitle">Feuille de scores &mdash; le jeu de dés culte de <em>Kaamelott</em></p>
+  <p class="quote">&laquo;&nbsp;Grelotte, ça picote&nbsp;!&nbsp;&raquo; &mdash; cri de la Suite</p>
+</header>
+
+<main>
+
+  <!-- ===================== JOUEURS ===================== -->
+  <section class="panel" id="panel-players">
+    <h2><span class="numeral">I.</span> Les joueurs <span class="hint">(jusqu'à 12)</span></h2>
+    <ul id="player-list" class="player-list"></ul>
+    <div class="actions">
+      <button id="add-player" class="btn btn-gold" type="button">+ Ajouter un joueur</button>
+      <span id="player-count" class="hint"></span>
+    </div>
+  </section>
+
+  <!-- ===================== LANCER ===================== -->
+  <section class="panel" id="panel-throw">
+    <h2><span class="numeral">II.</span> Lancer les dés</h2>
+    <div class="throw-grid">
+      <label class="field">
+        <span>Joueur</span>
+        <select id="throw-player"></select>
+      </label>
+      <div class="field dice-field">
+        <span>Les deux chouettes &amp; le cul</span>
+        <div class="dice-row">
+          <input type="number" class="die" id="die1" min="1" max="6" value="1" aria-label="Premier dé">
+          <input type="number" class="die" id="die2" min="1" max="6" value="2" aria-label="Deuxième dé">
+          <input type="number" class="die" id="die3" min="1" max="6" value="3" aria-label="Troisième dé">
+          <button id="roll-random" class="btn btn-small" type="button" title="Lancer au hasard">🎲 Lancer</button>
+        </div>
+      </div>
+      <div class="field">
+        <span>Combinaison</span>
+        <div id="combo-result" class="combo-result">&mdash; entrez les dés &mdash;</div>
+      </div>
+      <div class="field">
+        <span>Points</span>
+        <div class="points-row">
+          <input type="number" id="throw-points" min="-999" max="999" step="1" value="0">
+          <button id="throw-apply" class="btn btn-gold" type="button">Valider le coup</button>
+        </div>
+        <span class="hint" id="throw-target">Case visée : aucune (cliquez sur une case du tableau)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TABLEAU ===================== -->
+  <section class="panel" id="panel-score">
+    <h2><span class="numeral">III.</span> Tableau des scores <span class="hint">objectif : 343 points</span></h2>
+    <div class="actions">
+      <button id="add-round" class="btn btn-gold" type="button">+ Nouveau tour</button>
+      <button id="reset-game" class="btn btn-danger" type="button">Nouvelle partie</button>
+    </div>
+    <div id="winner-banner" class="winner-banner" hidden></div>
+    <div class="table-wrap">
+      <table id="score-table">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="hint">Cliquez sur une case pour la rendre active, puis utilisez le lancer de dés ci-dessus. Les cases sont aussi modifiables à la main.</p>
+  </section>
+
+  <!-- ===================== RÈGLES ===================== -->
+  <section class="panel rules" id="panel-rules">
+    <h2><span class="numeral">IV.</span> Règles du jeu</h2>
+    <p>Le <strong>Cul de chouette</strong> se joue avec <strong>3 dés</strong>, de 2 à 16 joueurs.
+    Le but est d'atteindre ou dépasser <strong>343 points</strong> (les 3<sup>e</sup>, 4<sup>e</sup> et 3<sup>e</sup> lettres de l'alphabet : C-D-C).
+    À son tour, chaque joueur lance <strong>deux dés (les chouettes), puis le troisième (le cul)</strong>, et marque les points de la combinaison réalisée.</p>
+
+    <h3>Les combinaisons</h3>
+    <table class="rules-table">
+      <thead>
+        <tr><th>Combinaison</th><th>Exemple</th><th>Points</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Cul de chouette</strong> — trois dés identiques</td>
+          <td>trois 6</td>
+          <td><strong>40 + 10 × la valeur</strong><br>1→50, 2→60, 3→70, 4→80, 5→90, 6→100</td>
+        </tr>
+        <tr>
+          <td><strong>Chouette velue</strong> — une chouette + une velute (le cul vaut le double de la chouette)</td>
+          <td>3 – 3 – 6</td>
+          <td>comme la Velute : <strong>2 × cul²</strong> (ici 72). Le premier à crier «&nbsp;<em>Pas mou, le caillou&nbsp;!</em>&nbsp;» empoche les points.</td>
+        </tr>
+        <tr>
+          <td><strong>Chouette</strong> — deux dés identiques</td>
+          <td>5 – 5 – 2</td>
+          <td><strong>le carré de la chouette</strong> : 1→1, 2→4, 3→9, 4→16, 5→25, 6→36</td>
+        </tr>
+        <tr>
+          <td><strong>Velute</strong> — la somme de deux dés égale le troisième</td>
+          <td>2 – 3 – 5</td>
+          <td><strong>le double du carré du cul</strong> : 2→8, 3→18, 4→32, 5→50, 6→72</td>
+        </tr>
+        <tr>
+          <td><strong>Suite</strong> — trois dés qui se suivent</td>
+          <td>2 – 3 – 4</td>
+          <td>Tous crient «&nbsp;<em>Grelotte ça picote&nbsp;!</em>&nbsp;» : <strong>le dernier à réagir perd 10 points</strong> (−10).</td>
+        </tr>
+        <tr>
+          <td><strong>Néant</strong> — aucune combinaison</td>
+          <td>3 – 4 – 6</td>
+          <td>0 point, mais le joueur gagne une <strong>Grelottine</strong> (sauf s'il en a déjà une).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Actions spéciales</h3>
+    <ul class="rules-list">
+      <li><strong>Sirotage :</strong> après une Chouette, le joueur peut relancer un dé pour tenter d'en faire un Cul de chouette. Les autres parient sur la valeur du dé en criant un nom d'oiseau : <em>Linotte (1), Alouette (2), Fauvette (3), Mouette (4), Bergeronnette (5), Chouette (6)</em>. Sirotage réussi → les points du Cul de chouette ; raté → la Chouette est <em>soustraite</em> du score. Un pari gagnant rapporte <strong>25 points</strong>.</li>
+      <li><strong>Civet :</strong> un joueur ayant gagné un Civet (sirotage raté sur une Chouette de 6) peut miser jusqu'à 102 points sur sa prochaine combinaison.</li>
+      <li><strong>Grelottine :</strong> après un Néant, un joueur possédant une Grelottine peut crier «&nbsp;<em>Grelottine&nbsp;!</em>&nbsp;» et défier le lanceur de réaliser une combinaison contre une mise de points (max 30&nbsp;% du plus petit des deux scores).</li>
+      <li>On peut convenir en début de partie d'autoriser ou non les <strong>scores négatifs</strong> (à −343, le joueur est éliminé).</li>
+    </ul>
+    <p class="quote">&laquo;&nbsp;Pas mou, le caillou&nbsp;!&nbsp;&raquo; &mdash; cri de la Chouette velue</p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Feuille de scores non officielle inspirée de <em>Kaamelott</em> (© Alexandre Astier / CALT). Les scores sont enregistrés localement dans votre navigateur.</p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
