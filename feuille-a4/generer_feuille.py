@@ -142,8 +142,8 @@ def combo_table(c, y):
         ("Néant (aucune combinaison)", "3-4-6", "0 pt, mais le lanceur gagne une Grelottine"),
     ]
     f_size = 9.6
-    leading = 3.6 * mm
-    pad = 2.2 * mm
+    leading = 3.9 * mm
+    pad = 3.4 * mm
     c.setLineWidth(1)
     top = y + 2.5 * mm
     ry = y
@@ -241,6 +241,25 @@ def main():
              "On convient en début de partie si les scores négatifs sont autorisés "
              "(à −343 points, le joueur est éliminé).",
              size=10, leading=12.5)
+    y -= 2 * mm
+
+    y = section_title(c, y, "Citations de la table")
+    y = body(c, 22 * mm, y, "« Le gras, c'est la vie. » — Caradoc", size=10, leading=12)
+    y = body(c, 22 * mm, y, "« C'est pas faux. » — Perceval", size=10, leading=12)
+    y = body(c, 22 * mm, y,
+             "« Grelotte, ça picote ! » — tout le monde, sur une Suite. "
+             "« Pas mou, le caillou ! » — le plus rapide, sur une Chouette velue.",
+             size=10, leading=12)
+    y = body(c, 22 * mm, y, "Petit dialogue autour de la table (pastiche) :",
+             font="Times-Bold", size=10, leading=12)
+    y = body(c, 26 * mm, y, "Caradoc : « Chouette de 5, 25 points ! »  Perceval : « C'est pas faux. »",
+             font="Times-Italic", size=10, leading=12)
+    y = body(c, 26 * mm, y, "Caradoc : « Allez, je sirote ! »  Perceval : « Sirote quoi ? »",
+             font="Times-Italic", size=10, leading=12)
+    y = body(c, 26 * mm, y, "Caradoc : « Le dé, Perceval. Le dé. »  … sirotage raté !",
+             font="Times-Italic", size=10, leading=12)
+    y = body(c, 26 * mm, y, "Caradoc : « T'inquiète pas. Le gras, c'est la vie. »",
+             font="Times-Italic", size=10, leading=12)
 
     footer(c)
     c.showPage()
