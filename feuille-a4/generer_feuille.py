@@ -108,11 +108,30 @@ def body(c, x, y, text, font="Times-Roman", size=10.5, leading=13.5, width=None)
     return y
 
 
+def wrap(text, font, size, width):
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+
+    words = text.split()
+    lines, line = [], ""
+    for w in words:
+        trial = (line + " " + w).strip()
+        if stringWidth(trial, font, size) <= width:
+            line = trial
+        else:
+            if line:
+                lines.append(line)
+            line = w
+    if line:
+        lines.append(line)
+    return lines or [""]
+
+
 def combo_table(c, y):
     x0 = 22 * mm
     x1 = PAGE_W - 22 * mm
-    col1 = x0 + 62 * mm
-    col2 = x0 + 92 * mm
+    col1 = x0 + 56 * mm
+    col2 = col1 + 24 * mm
+    col3 = x1
     rows = [
         ("Combinaison", "Exemple", "Points"),
         ("Cul de chouette (3 dés identiques)", "6-6-6", "40 + 10 × valeur : 1→50, 2→60, 3→70, 4→80, 5→90, 6→100"),
@@ -122,26 +141,45 @@ def combo_table(c, y):
         ("Suite (3 dés qui se suivent)", "2-3-4", "tous crient « Grelotte ça picote ! » : le dernier perd 10 pts"),
         ("Néant (aucune combinaison)", "3-4-6", "0 pt, mais le lanceur gagne une Grelottine"),
     ]
-    row_h = 9.2 * mm
+    f_size = 9.6
+    leading = 3.6 * mm
+    pad = 2.2 * mm
     c.setLineWidth(1)
+    top = y + 2.5 * mm
+    ry = y
     for i, (a, b, d) in enumerate(rows):
-        ry = y - i * row_h
-        if i == 0:
+        is_head = i == 0
+        font_a = "Times-Bold" if is_head else "Times-Roman"
+        font_d = "Times-Bold" if is_head else "Times-Roman"
+        lines_a = wrap(a, font_a, 10.5 if is_head else f_size, col1 - x0 - 4 * mm)
+        lines_b = wrap(b, font_a, 10.5 if is_head else f_size, col2 - col1 - 4 * mm)
+        lines_d = wrap(d, font_d, 10.5 if is_head else f_size, col3 - col2 - 4 * mm)
+        n = max(len(lines_a), len(lines_b), len(lines_d))
+        row_h = n * leading + pad
+        if is_head:
             c.setFillColor(LIGHT)
-            c.rect(x0, ry - row_h + 2.5 * mm, x1 - x0, row_h, stroke=0, fill=1)
-            c.setFont("Times-Bold", 10.5)
-        else:
-            c.setFont("Times-Roman", 9.6)
+            c.rect(x0, ry - row_h + pad / 2, x1 - x0, row_h, stroke=0, fill=1)
         c.setFillColor(BLACK)
-        c.drawString(x0 + 2 * mm, ry - 3.2 * mm, a)
-        c.drawString(col1 + 2 * mm, ry - 3.2 * mm, b)
-        # points possibly wrapped
-        c.setFont("Times-Roman" if i else "Times-Bold", 9.6 if i else 10.5)
-        c.drawString(col2 + 2 * mm, ry - 3.2 * mm, d)
-    bottom = y - len(rows) * row_h + 2.5 * mm
-    c.rect(x0, bottom, x1 - x0, y - bottom, stroke=1, fill=0)
-    c.line(col1, bottom, col1, y + 2.5 * mm)
-    c.line(col2, bottom, col2, y + 2.5 * mm)
+        ty = ry - pad / 2 - 3.2 * mm
+        c.setFont(font_a, 10.5 if is_head else f_size)
+        for ln in lines_a:
+            c.drawString(x0 + 2 * mm, ty, ln)
+            ty -= leading
+        ty = ry - pad / 2 - 3.2 * mm
+        c.setFont(font_a, 10.5 if is_head else f_size)
+        for ln in lines_b:
+            c.drawString(col1 + 2 * mm, ty, ln)
+            ty -= leading
+        ty = ry - pad / 2 - 3.2 * mm
+        c.setFont(font_d, 10.5 if is_head else f_size)
+        for ln in lines_d:
+            c.drawString(col2 + 2 * mm, ty, ln)
+            ty -= leading
+        ry -= row_h
+    bottom = ry + pad / 2
+    c.rect(x0, bottom, x1 - x0, top - bottom, stroke=1, fill=0)
+    c.line(col1, bottom, col1, top)
+    c.line(col2, bottom, col2, top)
     return bottom - 6 * mm
 
 
