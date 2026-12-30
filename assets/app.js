@@ -1,4 +1,4 @@
-/* Le Cul de Chouette — feuille de scores (logique locale, sans serveur) */
+/* Le Cul de chouette — feuille de scores (logique locale, sans serveur) */
 (function () {
   "use strict";
 
@@ -8,8 +8,8 @@
 
   var state = {
     players: [], // { id, name }
-    rounds: [],  // tableau de tableaux : rounds[r][p] = { points, combo } | null
-    activeCell: null // { player, round }
+    rounds: [],  // rounds[r][p] = { points, combo } | null
+    activeCell: null // { player, round } — case visée, toujours subordonnée au joueur sélectionné
   };
 
   var els = {
@@ -102,7 +102,67 @@
     return [clampDie(els.die1.value), clampDie(els.die2.value), clampDie(els.die3.value)];
   }
 
-  /* ---------- Rendu ---------- */
+  /* ---------- Rendu partiel (sans reconstruire le DOM saisi) ---------- */
+  function markActiveCell() {
+    var rows = els.table.querySelectorAll("tbody tr");
+    rows.forEach(function (tr) {
+      tr.querySelectorAll(".score-cell").forEach(function (td) { td.classList.remove("active"); });
+    });
+    if (state.activeCell) {
+      var tr = rows[state.activeCell.player];
+      if (tr) {
+        var tds = tr.querySelectorAll(".score-cell");
+        if (tds[state.activeCell.round]) tds[state.activeCell.round].classList.add("active");
+      }
+    }
+  }
+
+  function updateThrowTarget() {
+    if (!state.activeCell) {
+      els.throwTarget.textContent = "Case visée : aucune (cliquez sur une case du tableau)";
+      return;
+    }
+    var p = state.players[state.activeCell.player];
+    els.throwTarget.textContent = "Case visée : " + playerName(p) + " — tour " + (state.activeCell.round + 1);
+  }
+
+  function updateTotals() {
+    var totals = state.players.map(function (_, i) { return total(i); });
+    var best = totals.length ? Math.max.apply(null, totals) : 0;
+    var rows = els.table.querySelectorAll("tbody tr");
+    state.players.forEach(function (p, i) {
+      var tr = rows[i];
+      if (!tr) return;
+      tr.className = "";
+      if (totals[i] >= GOAL) tr.className = "winner-row";
+      else if (totals[i] === best && best > 0 && state.players.length > 1) tr.classList.add("leader");
+      var totalTd = tr.querySelector(".total-cell");
+      if (totalTd) totalTd.textContent = totals[i] + (totals[i] >= GOAL ? " 🏆" : "");
+    });
+    var winNames = state.players.filter(function (_, i) { return totals[i] >= GOAL; }).map(playerName);
+    if (winNames.length) {
+      els.winnerBanner.hidden = false;
+      els.winnerBanner.textContent = "🏆 " + winNames.join(", ") + " atteint " + GOAL + " points : victoire au Cul de chouette !";
+    } else {
+      els.winnerBanner.hidden = true;
+    }
+  }
+
+  function updatePlayerNames() {
+    var rows = els.table.querySelectorAll("tbody tr");
+    state.players.forEach(function (p, i) {
+      var tr = rows[i];
+      if (tr) {
+        var td = tr.querySelector(".player-cell");
+        if (td) { td.textContent = playerName(p); td.title = playerName(p); }
+      }
+    });
+    for (var i = 0; i < els.throwPlayer.options.length; i++) {
+      if (state.players[i]) els.throwPlayer.options[i].textContent = playerName(state.players[i]);
+    }
+  }
+
+  /* ---------- Rendu complet ---------- */
   function renderPlayers() {
     els.playerList.innerHTML = "";
     state.players.forEach(function (p, idx) {
@@ -121,8 +181,7 @@
       input.addEventListener("input", function () {
         p.name = input.value;
         save();
-        renderTable();
-        renderThrowPlayer();
+        updatePlayerNames();
       });
       li.appendChild(input);
 
@@ -187,14 +246,8 @@
     headRow.appendChild(thT);
     thead.appendChild(headRow);
 
-    var totals = state.players.map(function (_, i) { return total(i); });
-    var best = totals.length ? Math.max.apply(null, totals) : 0;
-    var winners = totals.map(function (t) { return t >= GOAL; });
-
     state.players.forEach(function (p, pIdx) {
       var tr = document.createElement("tr");
-      if (winners[pIdx]) tr.className = "winner-row";
-      else if (totals[pIdx] === best && best > 0 && state.players.length > 1) tr.classList.add("leader");
 
       var nameTd = document.createElement("td");
       nameTd.className = "player-cell";
@@ -205,9 +258,6 @@
       state.rounds.forEach(function (round, rIdx) {
         var td = document.createElement("td");
         td.className = "score-cell";
-        if (state.activeCell && state.activeCell.player === pIdx && state.activeCell.round === rIdx) {
-          td.classList.add("active");
-        }
         var cell = round[pIdx] || { points: 0, combo: "" };
 
         var input = document.createElement("input");
@@ -216,14 +266,16 @@
         input.setAttribute("aria-label", "Points de " + playerName(p) + " au tour " + (rIdx + 1));
         input.addEventListener("focus", function () {
           state.activeCell = { player: pIdx, round: rIdx };
-          renderTable();
+          save();
+          markActiveCell();
+          updateThrowTarget();
         });
         input.addEventListener("input", function () {
           var v = parseInt(input.value, 10);
           if (isNaN(v)) v = 0;
           round[pIdx] = { points: v, combo: cell.combo || "" };
           save();
-          renderTable();
+          updateTotals();
         });
         td.appendChild(input);
 
@@ -237,7 +289,9 @@
         td.addEventListener("click", function (ev) {
           if (ev.target === input) return;
           state.activeCell = { player: pIdx, round: rIdx };
-          renderTable();
+          save();
+          markActiveCell();
+          updateThrowTarget();
           input.focus();
         });
 
@@ -246,7 +300,6 @@
 
       var totalTd = document.createElement("td");
       totalTd.className = "total-cell";
-      totalTd.textContent = totals[pIdx] + (winners[pIdx] ? " 🏆" : "");
       tr.appendChild(totalTd);
 
       tbody.appendChild(tr);
@@ -262,24 +315,9 @@
       tbody.appendChild(tr);
     }
 
-    var winNames = state.players.filter(function (_, i) { return winners[i]; }).map(playerName);
-    if (winNames.length) {
-      els.winnerBanner.hidden = false;
-      els.winnerBanner.textContent = "🏆 " + winNames.join(", ") + " atteint " + GOAL + " points : victoire au Cul de chouette !";
-    } else {
-      els.winnerBanner.hidden = true;
-    }
-
+    updateTotals();
+    markActiveCell();
     updateThrowTarget();
-  }
-
-  function updateThrowTarget() {
-    if (!state.activeCell) {
-      els.throwTarget.textContent = "Case visée : aucune (cliquez sur une case du tableau)";
-      return;
-    }
-    var p = state.players[state.activeCell.player];
-    els.throwTarget.textContent = "Case visée : " + playerName(p) + " — tour " + (state.activeCell.round + 1);
   }
 
   function renderCombo() {
@@ -318,26 +356,29 @@
     var pIdx = Number(els.throwPlayer.value);
     if (isNaN(pIdx) || !state.players[pIdx]) return;
 
-    if (!state.activeCell) {
-      // Case non choisie : on vise la première case vide du joueur, sinon on crée un tour.
-      var targetRound = -1;
+    // Le joueur sélectionné dans la liste déroulante est prioritaire.
+    // La case active ne sert que si elle appartient à ce même joueur.
+    var roundIdx = -1;
+    if (state.activeCell && state.activeCell.player === pIdx) {
+      roundIdx = state.activeCell.round;
+    } else {
       for (var r = 0; r < state.rounds.length; r++) {
-        if (!state.rounds[r][pIdx]) { targetRound = r; break; }
+        if (!state.rounds[r][pIdx]) { roundIdx = r; break; }
       }
-      if (targetRound === -1) {
+      if (roundIdx === -1) {
         addRound();
-        targetRound = state.rounds.length - 1;
+        roundIdx = state.rounds.length - 1;
       }
-      state.activeCell = { player: pIdx, round: targetRound };
     }
+    state.activeCell = { player: pIdx, round: roundIdx };
 
     var dice = readDice();
     var combo = detectCombo(dice[0], dice[1], dice[2]);
     var pts = parseInt(els.throwPoints.value, 10);
     if (isNaN(pts)) pts = combo.points;
 
-    var cell = state.rounds[state.activeCell.round][state.activeCell.player] || { points: 0, combo: "" };
-    state.rounds[state.activeCell.round][state.activeCell.player] = {
+    var cell = state.rounds[roundIdx][pIdx] || { points: 0, combo: "" };
+    state.rounds[roundIdx][pIdx] = {
       points: pts,
       combo: combo.label.split(" — ")[0].split(" !")[0]
     };
@@ -349,6 +390,16 @@
   els.addPlayer.addEventListener("click", addPlayer);
   els.addRound.addEventListener("click", addRound);
   els.throwApply.addEventListener("click", applyThrow);
+
+  els.throwPlayer.addEventListener("change", function () {
+    var pIdx = Number(els.throwPlayer.value);
+    if (!isNaN(pIdx) && state.activeCell && state.activeCell.player !== pIdx) {
+      state.activeCell = null;
+      save();
+      markActiveCell();
+    }
+    updateThrowTarget();
+  });
 
   els.resetGame.addEventListener("click", function () {
     if (!window.confirm("Commencer une nouvelle partie ? Les joueurs et les scores actuels seront perdus.")) return;
@@ -369,11 +420,10 @@
   });
 
   /* ---------- Init ---------- */
-  if (!load()) {
-    addPlayerSilent();
-  }
-  function addPlayerSilent() {
+  if (!load() || state.players.length === 0) {
     state.players.push({ id: 1, name: "" });
+    state.rounds = state.rounds || [];
+    state.activeCell = null;
   }
   renderAll();
 })();
