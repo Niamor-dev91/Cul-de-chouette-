@@ -1,6 +1,8 @@
 # Le Cul de Chouette — Feuille de scores
 
-Page GitHub Pages pour saisir les scores du **cul de chouette**, le jeu de dés culte de *Kaamelott*.
+Page GitHub Pages pour saisir les scores du **cul de chouette**, jeu de dés à 3 dés (objectif 343 points) popularisé par la série *Kaamelott*.
+
+> Site non officiel créé par des fans — non affilié à Kaamelott ni à CALT (© Alexandre Astier / CALT).
 
 ## Fonctionnalités
 
