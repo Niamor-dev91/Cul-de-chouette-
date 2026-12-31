@@ -17,6 +17,7 @@
     playerCount: document.getElementById("player-count"),
     addPlayer: document.getElementById("add-player"),
     throwPlayer: document.getElementById("throw-player"),
+    applyTo: document.getElementById("throw-applyto"),
     die1: document.getElementById("die1"),
     die2: document.getElementById("die2"),
     die3: document.getElementById("die3"),
@@ -207,23 +208,31 @@
     els.addPlayer.disabled = state.players.length >= MAX_PLAYERS;
   }
 
-  function renderThrowPlayer() {
-    var current = els.throwPlayer.value;
-    els.throwPlayer.innerHTML = "";
+  function fillPlayerSelect(sel, keepValue) {
+    var current = keepValue ? sel.value : "";
+    sel.innerHTML = "";
     if (state.players.length === 0) {
       var opt0 = document.createElement("option");
       opt0.textContent = "— ajoutez d'abord un joueur —";
       opt0.value = "";
-      els.throwPlayer.appendChild(opt0);
+      sel.appendChild(opt0);
       return;
     }
     state.players.forEach(function (p, idx) {
       var opt = document.createElement("option");
       opt.value = String(idx);
       opt.textContent = playerName(p);
-      els.throwPlayer.appendChild(opt);
+      sel.appendChild(opt);
     });
-    if (current !== "" && state.players[Number(current)]) els.throwPlayer.value = current;
+    if (current !== "" && state.players[Number(current)]) sel.value = current;
+  }
+
+  function renderThrowPlayer() {
+    fillPlayerSelect(els.throwPlayer, true);
+    fillPlayerSelect(els.applyTo, true);
+    if (els.applyTo.value === "" || !state.players[Number(els.applyTo.value)]) {
+      els.applyTo.value = els.throwPlayer.value;
+    }
   }
 
   function renderTable() {
@@ -353,32 +362,33 @@
   }
 
   function applyThrow() {
-    var pIdx = Number(els.throwPlayer.value);
-    if (isNaN(pIdx) || !state.players[pIdx]) return;
+    // Le lanceur est informatif ; c'est le destinataire des points qui compte
+    // (utile pour Suite −10 et Chouette velue attribuées à un autre joueur).
+    var targetIdx = Number(els.applyTo.value);
+    if (isNaN(targetIdx) || !state.players[targetIdx]) return;
 
-    // Le joueur sélectionné dans la liste déroulante est prioritaire.
-    // La case active ne sert que si elle appartient à ce même joueur.
+    // La case active ne sert que si elle appartient au destinataire des points.
     var roundIdx = -1;
-    if (state.activeCell && state.activeCell.player === pIdx) {
+    if (state.activeCell && state.activeCell.player === targetIdx) {
       roundIdx = state.activeCell.round;
     } else {
       for (var r = 0; r < state.rounds.length; r++) {
-        if (!state.rounds[r][pIdx]) { roundIdx = r; break; }
+        if (!state.rounds[r][targetIdx]) { roundIdx = r; break; }
       }
       if (roundIdx === -1) {
         addRound();
         roundIdx = state.rounds.length - 1;
       }
     }
-    state.activeCell = { player: pIdx, round: roundIdx };
+    state.activeCell = { player: targetIdx, round: roundIdx };
 
     var dice = readDice();
     var combo = detectCombo(dice[0], dice[1], dice[2]);
     var pts = parseInt(els.throwPoints.value, 10);
     if (isNaN(pts)) pts = combo.points;
 
-    var cell = state.rounds[roundIdx][pIdx] || { points: 0, combo: "" };
-    state.rounds[roundIdx][pIdx] = {
+    var cell = state.rounds[roundIdx][targetIdx] || { points: 0, combo: "" };
+    state.rounds[roundIdx][targetIdx] = {
       points: pts,
       combo: combo.label.split(" — ")[0].split(" !")[0]
     };
@@ -392,14 +402,27 @@
   els.throwApply.addEventListener("click", applyThrow);
 
   els.throwPlayer.addEventListener("change", function () {
-    var pIdx = Number(els.throwPlayer.value);
-    if (!isNaN(pIdx) && state.activeCell && state.activeCell.player !== pIdx) {
+    // Par défaut, les points vont au lanceur.
+    if (state.players[Number(els.throwPlayer.value)]) {
+      els.applyTo.value = els.throwPlayer.value;
+    }
+    clearActiveCellIfMismatch();
+    updateThrowTarget();
+  });
+
+  els.applyTo.addEventListener("change", function () {
+    clearActiveCellIfMismatch();
+    updateThrowTarget();
+  });
+
+  function clearActiveCellIfMismatch() {
+    var targetIdx = Number(els.applyTo.value);
+    if (!isNaN(targetIdx) && state.activeCell && state.activeCell.player !== targetIdx) {
       state.activeCell = null;
       save();
       markActiveCell();
     }
-    updateThrowTarget();
-  });
+  }
 
   els.resetGame.addEventListener("click", function () {
     if (!window.confirm("Commencer une nouvelle partie ? Les joueurs et les scores actuels seront perdus.")) return;

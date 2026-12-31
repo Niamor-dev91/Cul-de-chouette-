@@ -53,8 +53,13 @@
     <h2><span class="numeral">II.</span> Lancer les dés</h2>
     <div class="throw-grid">
       <label class="field">
-        <span>Joueur</span>
+        <span>Joueur (qui lance)</span>
         <select id="throw-player"></select>
+      </label>
+      <label class="field">
+        <span>Points attribués à</span>
+        <select id="throw-applyto"></select>
+        <span class="hint">Suite (−10) et Chouette velue peuvent viser un autre joueur : dernier à crier « Grelotte ça picote ! », ou premier à crier « Pas mou, le caillou ! ».</span>
       </label>
       <div class="field dice-field">
         <span>Les deux chouettes &amp; le cul</span>
@@ -126,7 +131,7 @@
           <td><strong>le carré de la chouette</strong> : 1→1, 2→4, 3→9, 4→16, 5→25, 6→36</td>
         </tr>
         <tr>
-          <td><strong>Velute</strong> — la somme de deux dés égale le troisième</td>
+          <td><strong>Velute</strong> — la somme de deux dés égale le troisième (le « cul », nécessairement le plus élevé des trois)</td>
           <td>2 – 3 – 5</td>
           <td><strong>le double du carré du cul</strong> : 2→8, 3→18, 4→32, 5→50, 6→72</td>
         </tr>

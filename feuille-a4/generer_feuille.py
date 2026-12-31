@@ -137,7 +137,7 @@ def combo_table(c, y):
         ("Cul de chouette (3 dés identiques)", "6-6-6", "40 + 10 × valeur : 1→50, 2→60, 3→70, 4→80, 5→90, 6→100"),
         ("Chouette velue (chouette + velute)", "3-3-6", "vaut la Velute (72 ici). 1er à crier « Pas mou, le caillou ! »"),
         ("Chouette (2 dés identiques)", "5-5-2", "le carré : 1→1, 2→4, 3→9, 4→16, 5→25, 6→36"),
-        ("Velute (a + b = c)", "2-3-5", "double du carré du cul : 3→18, 4→32, 5→50, 6→72"),
+        ("Velute (a + b = c, le cul est le plus élevé)", "2-3-5", "double du carré du cul : 3→18, 4→32, 5→50, 6→72"),
         ("Suite (3 dés qui se suivent)", "2-3-4", "tous crient « Grelotte ça picote ! » : le dernier perd 10 pts"),
         ("Néant (aucune combinaison)", "3-4-6", "0 pt, mais le lanceur gagne une Grelottine"),
     ]
