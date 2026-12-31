@@ -38,25 +38,25 @@
     var a = d[0], b = d[1], c = d[2];
 
     if (a === b && b === c) {
-      return { label: "Cul de chouette de " + a + " !", points: 40 + 10 * a, cls: "jackpot" };
+      return { type: "cdc", label: "Cul de chouette de " + a + " !", points: 40 + 10 * a, cls: "jackpot" };
     }
     var pair = null, third = null;
     if (a === b) { pair = a; third = c; }
     else if (b === c) { pair = b; third = a; }
 
     if (pair !== null && third === 2 * pair) {
-      return { label: "Chouette velue de " + third + " — « Pas mou, le caillou ! »", points: 2 * third * third, cls: "hit" };
+      return { type: "chouetteVelue", pair: pair, label: "Chouette velue de " + third + " — « Pas mou, le caillou ! »", points: 2 * third * third, cls: "hit" };
     }
     if (pair !== null) {
-      return { label: "Chouette de " + pair, points: pair * pair, cls: "hit" };
+      return { type: "chouette", pair: pair, label: "Chouette de " + pair, points: pair * pair, cls: "hit" };
     }
     if (a + b === c) {
-      return { label: "Velute de " + c, points: 2 * c * c, cls: "hit" };
+      return { type: "velute", label: "Velute de " + c, points: 2 * c * c, cls: "hit" };
     }
     if (b === a + 1 && c === a + 2) {
-      return { label: "Suite — « Grelotte ça picote ! » (dernier à réagir : −10)", points: -10, cls: "hit" };
+      return { type: "suite", label: "Suite — « Grelotte ça picote ! » (dernier à réagir : −10)", points: -10, cls: "hit" };
     }
-    return { label: "Néant — le joueur gagne une Grelottine", points: 0, cls: "" };
+    return { type: "neant", label: "Néant — le joueur gagne une Grelottine", points: 0, cls: "" };
   }
 
   /* ---------- Persistance ---------- */
@@ -363,35 +363,56 @@
 
   function applyThrow() {
     // Le lanceur est informatif ; c'est le destinataire des points qui compte
-    // (utile pour Suite −10 et Chouette velue attribuées à un autre joueur).
+    // (Suite −10 au dernier à réagir, Chouette velue au premier à crier).
+    var rollerIdx = Number(els.throwPlayer.value);
     var targetIdx = Number(els.applyTo.value);
     if (isNaN(targetIdx) || !state.players[targetIdx]) return;
-
-    // La case active ne sert que si elle appartient au destinataire des points.
-    var roundIdx = -1;
-    if (state.activeCell && state.activeCell.player === targetIdx) {
-      roundIdx = state.activeCell.round;
-    } else {
-      for (var r = 0; r < state.rounds.length; r++) {
-        if (!state.rounds[r][targetIdx]) { roundIdx = r; break; }
-      }
-      if (roundIdx === -1) {
-        addRound();
-        roundIdx = state.rounds.length - 1;
-      }
-    }
-    state.activeCell = { player: targetIdx, round: roundIdx };
+    if (isNaN(rollerIdx) || !state.players[rollerIdx]) rollerIdx = targetIdx;
 
     var dice = readDice();
     var combo = detectCombo(dice[0], dice[1], dice[2]);
     var pts = parseInt(els.throwPoints.value, 10);
     if (isNaN(pts)) pts = combo.points;
 
-    var cell = state.rounds[roundIdx][targetIdx] || { points: 0, combo: "" };
-    state.rounds[roundIdx][targetIdx] = {
-      points: pts,
-      combo: combo.label.split(" — ")[0].split(" !")[0]
-    };
+    // Tour de référence : case active du lanceur si elle existe, sinon
+    // son premier tour vide, sinon un nouveau tour.
+    var baseRound = -1;
+    if (state.activeCell && state.activeCell.player === rollerIdx) {
+      baseRound = state.activeCell.round;
+    } else {
+      for (var r = 0; r < state.rounds.length; r++) {
+        if (!state.rounds[r][rollerIdx]) { baseRound = r; break; }
+      }
+      if (baseRound === -1) {
+        addRound();
+        baseRound = state.rounds.length - 1;
+      }
+    }
+
+    function cellRound(pIdx) {
+      if (state.activeCell && state.activeCell.player === pIdx) return state.activeCell.round;
+      if (baseRound < state.rounds.length && !state.rounds[baseRound][pIdx]) return baseRound;
+      for (var r = 0; r < state.rounds.length; r++) {
+        if (!state.rounds[r][pIdx]) return r;
+      }
+      addRound();
+      return state.rounds.length - 1;
+    }
+
+    function writeCell(pIdx, points, label) {
+      var r = cellRound(pIdx);
+      state.rounds[r][pIdx] = { points: points, combo: label };
+      state.activeCell = { player: pIdx, round: r };
+    }
+
+    var shortLabel = combo.label.split(" — ")[0].split(" !")[0];
+    if (combo.type === "chouetteVelue" && targetIdx !== rollerIdx) {
+      // Deux écritures : le lanceur marque sa Chouette, le criard marque la Velute.
+      writeCell(rollerIdx, combo.pair * combo.pair, "Chouette de " + combo.pair);
+      writeCell(targetIdx, pts, shortLabel);
+    } else {
+      writeCell(targetIdx, pts, shortLabel);
+    }
     save();
     renderAll();
   }

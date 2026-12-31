@@ -212,6 +212,8 @@ main {
   color: var(--ink);
 }
 
+.field select { min-width: 11rem; max-width: 100%; }
+
 .dice-row { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
 
 .die {
