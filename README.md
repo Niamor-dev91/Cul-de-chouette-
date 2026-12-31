@@ -1,5 +1,7 @@
 # Cul de chouette
 
+> Site non officiel créé par des fans — non affilié à Kaamelott ni à CALT (© Alexandre Astier / CALT).
+
 Jeu de dés de _Kaamelott_ — deux versions :
 
 - **V1 (statique)** — branche [`v1-statique`](https://github.com/Niamor-dev91/Cul-de-chouette-/tree/v1-statique), tag `v1.0.0`, servie par GitHub Pages : https://niamor-dev91.github.io/Cul-de-chouette-/ — feuille de scores solo (jusqu'à 12 joueurs, `localStorage`) + feuille A4 imprimable dans `feuille-a4/`.
