@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cul de Chouette V2 — partie multijoueur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=IM+Fell+English:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <h1>Le Cul de Chouette</h1>
+      <p class="subtitle">Version multijoueur — buzzers « Pas mou le caillou ! » et « Grelotte ça picote ! »</p>
+    </header>
+
+    <main>
+      <!-- Accueil : créer ou rejoindre -->
+      <section id="view-home" class="panel">
+        <h2>Créer une partie (Maître du jeu)</h2>
+        <div class="row">
+          <input type="text" id="host-name" maxlength="24" placeholder="Votre nom" />
+          <button id="btn-create" class="btn btn-gold">Créer la partie</button>
+        </div>
+        <h2>Rejoindre une partie</h2>
+        <div class="row">
+          <input type="text" id="join-code" maxlength="4" placeholder="CODE" autocomplete="off" />
+          <input type="text" id="join-name" maxlength="24" placeholder="Votre nom" />
+          <button id="btn-join" class="btn btn-gold">Rejoindre</button>
+        </div>
+        <p id="home-error" class="error" hidden></p>
+        <p class="hint">
+          Partagez le code à 4 lettres (ou le lien de cette page avec <code>?code=XXXX</code>) aux autres joueurs.
+        </p>
+      </section>
+
+      <!-- Jeu -->
+      <section id="view-game" class="panel" hidden>
+        <div class="game-head">
+          <h2>Partie <span id="party-code" class="code"></span></h2>
+          <button id="btn-copy-link" class="btn btn-small" type="button">Copier le lien d'invitation</button>
+        </div>
+        <p id="game-status" class="hint"></p>
+
+        <div id="winner-banner" class="winner-banner" hidden></div>
+
+        <h3>Scores <span class="hint">(objectif : 343 pts)</span></h3>
+        <div class="table-wrap">
+          <table id="score-table">
+            <thead>
+              <tr>
+                <th>Joueur</th>
+                <th>Score</th>
+                <th>État</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div id="current-throw" class="current-throw" hidden>
+          <h3>Lancer en cours</h3>
+          <p id="throw-info"></p>
+          <p id="buzzer-status" class="buzzer-status"></p>
+        </div>
+
+        <!-- Panneau Maître du jeu -->
+        <div id="panel-mj" hidden>
+          <h3>Console du Maître du jeu</h3>
+          <div class="row">
+            <label
+              >Lanceur
+              <select id="mj-roller"></select>
+            </label>
+            <label>Dé 1 <input type="number" class="die" id="mj-d1" min="1" max="6" value="1" /></label>
+            <label>Dé 2 <input type="number" class="die" id="mj-d2" min="1" max="6" value="2" /></label>
+            <label>Dé 3 <input type="number" class="die" id="mj-d3" min="1" max="6" value="3" /></label>
+          </div>
+          <div class="row">
+            <button id="btn-random" class="btn btn-small" type="button">🎲 Dés aléatoires</button>
+            <button id="btn-validate" class="btn btn-gold">Valider le lancer</button>
+            <button id="btn-start" class="btn btn-gold">Démarrer la partie</button>
+            <button id="btn-reset" class="btn btn-danger">Nouvelle partie</button>
+          </div>
+          <p class="hint">
+            Les joueurs peuvent aussi proposer un lancer aléatoire depuis leur téléphone ; vous le validez ici. Vous
+            pouvez éditer les scores directement dans le tableau.
+          </p>
+        </div>
+
+        <!-- Panneau joueur : buzzers -->
+        <div id="panel-player" hidden>
+          <div class="buzzers">
+            <button id="buzz-caillou" class="btn buzzer buzzer-caillou" type="button" disabled>
+              🪨 PAS MOU<br />LE CAILLOU !
+            </button>
+            <button id="buzz-grelotte" class="btn buzzer buzzer-grelotte" type="button" disabled>
+              🔔 GRELOTTE<br />ÇA PICOTE !
+            </button>
+          </div>
+          <p id="buzz-feedback" class="hint"></p>
+          <div class="row">
+            <button id="btn-roll" class="btn btn-small" type="button">🎲 Proposer un lancer aléatoire</button>
+          </div>
+        </div>
+
+        <h3>Journal</h3>
+        <ul id="log" class="log"></ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Cul de chouette V2 — MJ + buzzers en temps réel. V1 statique :
+        <a href="https://niamor-dev91.github.io/Cul-de-chouette-/">GitHub Pages</a>.
+      </p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,28 +1,29 @@
-# Le Cul de Chouette — Feuille de scores
+# Cul de chouette
 
-Page GitHub Pages pour saisir les scores du **cul de chouette**, le jeu de dés culte de *Kaamelott*.
+Jeu de dés de _Kaamelott_ — deux versions :
 
-## Fonctionnalités
+- **V1 (statique)** — branche [`v1-statique`](https://github.com/Niamor-dev91/Cul-de-chouette-/tree/v1-statique), tag `v1.0.0`, servie par GitHub Pages : https://niamor-dev91.github.io/Cul-de-chouette-/ — feuille de scores solo (jusqu'à 12 joueurs, `localStorage`) + feuille A4 imprimable dans `feuille-a4/`.
+- **V2 (multijoueur temps réel)** — branche `main` : serveur Node.js + WebSocket, déployé sur VPS (OVHcloud, HTTPS Let's Encrypt). Voir [CONTEXT.md](CONTEXT.md) pour l'architecture et les conventions.
 
-- Jusqu'à **12 joueurs**, noms personnalisables.
-- Tableau de scores par tour, modifiable à la main ou via le **lancer de dés** (détection automatique de la combinaison : Cul de chouette, Chouette, Chouette velue, Velute, Suite, Néant).
-- Objectif **343 points** mis en évidence, bannière de victoire.
-- **Règles du jeu** intégrées (combinaisons, points, Sirotage, Civet, Grelottine).
-- Scores enregistrés localement dans le navigateur (localStorage).
+## V2 — démarrer en local
 
-## Utilisation
+```bash
+npm install
+npm run dev     # http://localhost:8080
+npm test        # tests unitaires de la logique de jeu
+npm run lint    # ESLint
+```
 
-Ouvrir `index.html` dans un navigateur, ou visiter la GitHub Page du dépôt.
+## V2 — règles multijoueur
 
-## Règles (résumé)
+- Le **maître du jeu** crée la partie (code à 4 lettres) et valide chaque lancer de dés (saisie manuelle ou lancer aléatoire proposé depuis un téléphone).
+- Chouette velue → buzzer « **Pas mou le caillou !** » ouvert 5 s : le 1er buzzé prend la velute, le lanceur garde sa chouette.
+- Suite → buzzer « **Grelotte ça picote !** » ouvert 5 s : les non-buzzés prennent −10 ; si tous ont buzzé, le dernier prend −10.
+- Buzzer pressé hors fenêtre ou mauvais buzzer = **bévue −5**.
+- Objectif : **343 points**. Scores visibles en live par tous les joueurs ; le MJ peut éditer les scores.
 
-3 dés, objectif 343 points. À son tour, le joueur lance deux dés (les chouettes) puis le troisième (le cul) :
+## Déploiement V2 (VPS)
 
-| Combinaison | Exemple | Points |
-|---|---|---|
-| Cul de chouette (3 dés identiques) | trois 6 | 40 + 10 × valeur (50 à 100) |
-| Chouette velue (chouette + velute) | 3-3-6 | 2 × cul² — « Pas mou, le caillou ! » |
-| Chouette (paire) | 5-5-2 | carré de la chouette (1 à 36) |
-| Velute (a + b = c) | 2-3-5 | double du carré du cul (8 à 72) |
-| Suite (3 dés qui se suivent) | 2-3-4 | −10 pour le dernier à crier « Grelotte ça picote ! » |
-| Néant | 3-4-6 | 0 point, gagne une Grelottine |
+```bash
+docker-compose up -d --build   # derrière nginx + certbot (voir CONTEXT.md)
+```
